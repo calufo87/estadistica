@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Estadística Descriptiva</title>
-<meta name="description" content="Estadística descriptiva para Psicología: frecuencias, tendencia central, dispersión, tallo y hojas, puntajes z y curva normal. Coma decimal y redondeo por paridad.">
+<title>Estadística para Psicología</title>
+<meta name="description" content="Estadística descriptiva para Psicología: frecuencias, tendencia central, dispersión, tallo y hojas, puntajes z, curva normal, binomial, prueba del signo y potencia. Coma decimal y redondeo por paridad.">
 <style>
 :root{color-scheme:light dark;--bg:#f8fafd;--card:#ffffff;--ink:#1f1f1f;--muted:#474747;--line:#e3e3e3;--acc-base:#0b57d0;--acc-ink:#ffffff;--warn:#b3261e;--ok:#146c2e}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--gris:#9aa0a6;--bg:#1f1f1f;--card:#282828;--ink:#e3e3e3;--muted:#c4c7c5;--line:#444746;--acc-base:#a8c7fa;--acc-ink:#062e6f;--warn:#f2b8b5;--ok:#6dd58c}}
@@ -29,6 +29,12 @@ header.top p{margin:0;color:var(--muted)}
 .version-pie{font-variant-numeric:tabular-nums}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 16px}
 h2{font-size:17px;margin:0 0 12px}
+h2.plegable{margin:0}
+h2.plegable button{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:8px;width:100%;font:inherit;font-weight:inherit;color:inherit}
+h2.plegable .flecha{display:inline-block;transition:transform .15s;color:var(--acc)}
+#sec-datos.abierto h2.plegable{margin:0 0 12px}
+#sec-datos.abierto h2.plegable .flecha{transform:rotate(90deg)}
+h2.plegable button:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:6px}
 h3{font-size:15px;margin:22px 0 8px}
 label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500}
 label.check{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
@@ -92,6 +98,9 @@ svg.normal .marca{stroke:var(--acc);stroke-width:1.6;stroke-dasharray:5 4}
 svg.normal .marcaTxt{fill:var(--acc);font-size:12px;font-weight:600;font-family:system-ui,sans-serif}
 svg.normal .infl,svg.normal .infl-ley{fill:var(--acc)}
 svg.normal .media{stroke:var(--muted);stroke-dasharray:2 3}
+svg.normal .barra{fill:color-mix(in srgb, var(--muted) 28%, transparent)}
+svg.normal .barra.on{fill:var(--acc)}
+tr.sel td{background:var(--acc-soft);font-weight:650}
 svg.normal .halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
 th{white-space:normal;min-width:84px;vertical-align:bottom}
 .chat{display:flex;flex-direction:column;gap:10px;max-height:520px;overflow-y:auto;padding:12px;margin:12px 0;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
@@ -199,7 +208,7 @@ body.flotante.mini .drawer-top h2{font-size:14px}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <h1>Estadística Descriptiva <span id="version" class="version" title="">v?</span></h1>
+  <h1>Estadística para Psicología <span id="version" class="version" title="">v?</span></h1>
   <p>Análisis de Datos Cuantitativos en Psicología I · redondeo por paridad</p>
   <button id="o-abrir-top" class="prim abrir-top">💬 Abrir asistente</button>
   <button id="ir-marcador" class="abrir-top">📤 Enviar desde otras páginas</button>
@@ -208,7 +217,8 @@ body.flotante.mini .drawer-top h2{font-size:14px}
 <main class="wrap">
 
 <section class="card" id="sec-datos">
-  <h2>1 · Datos</h2>
+  <h2 class="plegable"><button id="datos-toggle" type="button" aria-expanded="false" aria-controls="datos-cuerpo"><span class="flecha">▸</span> 1 · Datos <span id="datos-estado" class="hint">(oculto: tocá para pegar un enunciado, datos o un CSV)</span></button></h2>
+  <div id="datos-cuerpo" hidden>
   <div class="seg" role="tablist">
     <button data-fuente="enunciado" class="on">Pegar enunciado</button>
     <button data-fuente="pegar">Pegar solo datos</button>
@@ -240,6 +250,7 @@ body.flotante.mini .drawer-top h2{font-size:14px}
     <label>Los datos son <select id="sel-pob"><option value="muestra">Una muestra (divide entre N − 1)</option><option value="poblacion">Una población (divide entre N)</option></select></label>
     <button id="btn-analizar" class="prim">Analizar</button>
   </div>
+  </div>
   <p id="estado-datos" class="estado" aria-live="polite"></p>
 </section>
 
@@ -251,6 +262,9 @@ body.flotante.mini .drawer-top h2{font-size:14px}
   <button data-tab="normal">Curva normal</button>
   <button data-tab="escalas">Escalas</button>
   <button data-tab="ponderada">Media ponderada</button>
+  <button data-tab="binomial">Binomial</button>
+  <button data-tab="signo">Prueba del signo</button>
+  <button data-tab="potencia">Potencia</button>
   <button data-tab="ajustes">Ajustes</button>
   <button id="o-abrir-tab" class="tab-asistente">💬 Asistente</button>
 </nav>
@@ -356,6 +370,88 @@ body.flotante.mini .drawer-top h2{font-size:14px}
   <div id="w-res"></div>
 </section>
 
+<section class="card panel" id="p-binomial" hidden>
+  <h2>Distribución binomial</h2>
+  <p class="hint">Para situaciones con solo dos resultados posibles, que se excluyen entre sí (éxito o fracaso, cara o escudo, mejora o no mejora). P es la probabilidad del evento que contamos y Q la del otro (Q = 1 − P). Si es al azar, P = 0,50.</p>
+  <div class="fila">
+    <label>N (cantidad de ensayos) <input id="b-n" placeholder="ej. 18"></label>
+    <label>P (probabilidad del evento) <input id="b-p" value="0,50"></label>
+    <label>Tipo de pregunta <select id="b-tipo">
+      <option value="exacta">Exactamente X eventos</option>
+      <option value="o_mas">X o más eventos</option>
+      <option value="o_menos">X o menos eventos</option>
+      <option value="entre">Entre X y un segundo valor (incluidos)</option>
+    </select></label>
+    <label>X (cantidad de eventos P) <input id="b-x" placeholder="ej. 15"></label>
+    <label id="b-l2" hidden>Hasta (segundo valor) <input id="b-x2"></label>
+  </div>
+  <div class="fila">
+    <label class="check"><input type="checkbox" id="b-tabla" checked> Usar los valores de la tabla binomial (4 decimales), como en clase</label>
+  </div>
+  <div id="b-res"></div>
+  <div id="b-graf"></div>
+  <h3>Tabla binomial para este N</h3>
+  <div id="b-tablaN"></div>
+</section>
+
+<section class="card panel" id="p-signo" hidden>
+  <h2>Prueba del signo</h2>
+  <p class="hint">Diseño de medidas repetidas (antes y después, o con tratamiento y sin él). A cada persona se le pone + si la segunda medición es mayor que la primera y − si es menor. Los empates se descartan. Usa la columna 0,50 de la tabla binomial.</p>
+  <div class="fila">
+    <label>¿Qué tengo? <select id="s-modo">
+      <option value="conteo">Ya sé cuántos + y cuántos − hay</option>
+      <option value="datos">Los puntajes de cada persona (primera y segunda medición)</option>
+    </select></label>
+  </div>
+  <div class="fila" id="s-f-conteo">
+    <label>Cantidad de signos + <input id="s-mas" placeholder="ej. 9"></label>
+    <label>Cantidad de signos − <input id="s-menos" placeholder="ej. 1"></label>
+  </div>
+  <div class="fila" id="s-f-datos" hidden>
+    <label>Primera medición (antes, o sin tratamiento) <textarea id="s-antes" rows="3" placeholder="ej. 70 65 80 72"></textarea></label>
+    <label>Segunda medición (después, o con tratamiento), en el mismo orden <textarea id="s-despues" rows="3" placeholder="ej. 78 70 79 80"></textarea></label>
+  </div>
+  <div class="fila">
+    <label>Colas <select id="s-colas">
+      <option value="dos">Dos colas (no se predice la dirección)</option>
+      <option value="una">Una cola (se predice la dirección)</option>
+    </select></label>
+    <label id="s-l-dir" hidden>Dirección que se predice <select id="s-dir">
+      <option value="mas">Que aumente (más signos +)</option>
+      <option value="menos">Que disminuya (más signos −)</option>
+    </select></label>
+    <label>Nivel alfa <select id="s-alfa"><option value="0.05">0,05</option><option value="0.01">0,01</option></select></label>
+  </div>
+  <div class="fila">
+    <label class="check"><input type="checkbox" id="s-tabla" checked> Usar los valores de la tabla binomial (4 decimales), como en clase</label>
+  </div>
+  <div id="s-res"></div>
+  <div id="s-graf"></div>
+</section>
+
+<section class="card panel" id="p-potencia" hidden>
+  <h2>Potencia de la prueba del signo</h2>
+  <p class="hint">La potencia es la probabilidad de rechazar la hipótesis nula cuando el tratamiento sí tiene efecto. Primero se busca la región de rechazo con la columna 0,50 (el azar) y después se suman, en la columna del efecto real, las probabilidades de esos mismos resultados.</p>
+  <div class="fila">
+    <label>N (cantidad de personas) <input id="pw-n" placeholder="ej. 10"></label>
+    <label>P real (proporción de + que produce el tratamiento) <input id="pw-preal" placeholder="ej. 0,90"></label>
+    <label>Nivel alfa <select id="pw-alfa"><option value="0.05">0,05</option><option value="0.01">0,01</option></select></label>
+  </div>
+  <div class="fila">
+    <label>Colas <select id="pw-colas">
+      <option value="dos">Dos colas</option>
+      <option value="una">Una cola</option>
+    </select></label>
+    <label id="pw-l-dir" hidden>Dirección que se predice <select id="pw-dir">
+      <option value="mas">Que aumente (más signos +)</option>
+      <option value="menos">Que disminuya (más signos −)</option>
+    </select></label>
+    <label class="check"><input type="checkbox" id="pw-tabla" checked> Usar los valores de la tabla binomial (4 decimales)</label>
+  </div>
+  <div id="pw-res"></div>
+  <div id="pw-graf"></div>
+</section>
+
 
 <section class="card panel" id="p-ajustes" hidden>
   <h2>Ajustes de decimales</h2>
@@ -441,10 +537,12 @@ body.flotante.mini .drawer-top h2{font-size:14px}
 
 <script>
 /* ---------- VERSIÓN: cambiala cada vez que publiques una versión nueva ---------- */
-const VERSION = '5.18';
-const VERSION_FECHA = '14 nov 2026';
+const VERSION = '6.1';
+const VERSION_FECHA = '9 dic 2026';
 const VERSION_FAVORITO = 12;   /* subila solo cuando cambie el código del favorito «Enviar a mi herramienta» */
 const NOVEDADES = [
+  '6.1 · El paso 1 · Datos (enunciado, datos o CSV) se oculta y se muestra con un clic; empieza oculto y se abre solo cuando hace falta',
+  '6.0 · Pestañas nuevas: Binomial (tabla B de Pagano), Prueba del signo (hipótesis, valor p y decisión con alfa) y Potencia (región de rechazo, potencia y beta); el asistente también las usa',
   '5.18 · PDF: subilo con 📎 (o arrastralo) y Claude lo lee completo: texto, tablas, gráficos y fórmulas (hasta 20 MB y 100 páginas)',
   '5.17 · Pantallazos: pegalos con Ctrl + V, subilos con 📎 o arrastralos al asistente; también se pueden pegar en el recuadro de la página del ejercicio (favorito versión 12)',
   '5.16 · Versión local: corre desde tu computadora con «Abrir superCharlie.bat», sin GitHub; su favorito es «Enviar a mi herramienta (local)» (favorito versión 11)',
@@ -510,7 +608,8 @@ const TIPOS = {
   media:()=>ajustes.media,
   varianza:()=>ajustes.dos, desviacion:()=>ajustes.dos, cv:()=>ajustes.dos, z:()=>ajustes.dos,
   percentil:()=>ajustes.dos, area:()=>ajustes.dos, limite:()=>ajustes.dos, cuartil:()=>ajustes.dos, dato:()=>ajustes.dos,
-  relativa:()=>ajustes.relativa
+  relativa:()=>ajustes.relativa,
+  prob:()=>4
 };
 const SEP = () => ajustes.separador==='punto' ? '.' : ',';
 function decimalesPara(tipo){ const f = TIPOS[tipo]; return f ? f() : 2; }
@@ -809,8 +908,20 @@ $$('#tabs button[data-tab]').forEach(b => b.onclick = () => {
   $$('.panel').forEach(p => p.hidden = p.id !== 'p-'+b.dataset.tab);
 });
 
+/* ---------- paso 1 plegable (empieza oculto; recuerda cómo lo dejaste) ---------- */
+function mostrarDatos(abrir, guardar=true){
+  $('#datos-cuerpo').hidden = !abrir; $('#sec-datos').classList.toggle('abierto', abrir);
+  $('#datos-toggle').setAttribute('aria-expanded', String(abrir));
+  $('#datos-estado').textContent = abrir ? '(tocá para ocultar)' : '(oculto: tocá para pegar un enunciado, datos o un CSV)';
+  if(guardar) try{ localStorage.setItem('ed_datos_abierto', abrir ? '1' : '0'); }catch(e){}
+}
+const abrirDatos = () => { if($('#datos-cuerpo').hidden) mostrarDatos(true, false); };
+$('#datos-toggle').onclick = () => mostrarDatos($('#datos-cuerpo').hidden);
+(() => { let g = null; try{ g = localStorage.getItem('ed_datos_abierto'); }catch(e){} mostrarDatos(g==='1', false); })();
+
 /* ---------- fuente de datos ---------- */
 $$('[data-fuente]').forEach(b => b.onclick = () => {
+  abrirDatos();
   $$('[data-fuente]').forEach(x => x.classList.toggle('on', x===b));
   est.fuente = b.dataset.fuente;
   $('#fuente-pegar').hidden = est.fuente !== 'pegar';
@@ -1405,14 +1516,221 @@ function renderComposite(){
   out.innerHTML = `<dl class="res"><dt>Media ponderada</dt><dd>${fmt(r.valor,'media')}</dd></dl><details open><summary>Pasos</summary><div class="pasos"><p>1. Multipliqué cada valor por su peso: ${v.map((x,i)=>`${fmtPaso(x)} × ${fmtPaso(p[i])} = ${fmtPaso(x*p[i])}`).join(' · ')}.</p><p>2. Sumé esos productos: ${fmtPaso(r.sumaProductos)}. Sumé los pesos: ${fmtPaso(r.sumaPesos)}.</p><p>3. Dividí una suma entre la otra: ${fmtPaso(r.sumaProductos)} ÷ ${fmtPaso(r.sumaPesos)} = ${fmtPaso(r.valor)}, o sea <b>${fmt(r.valor,'media')}</b>.</p></div></details>`;
 }));
 
+/* ================== BINOMIAL, PRUEBA DEL SIGNO Y POTENCIA (Pagano, caps. 9, 10 y 11) ================== */
+const COLUMNAS_TABLA_B = [0.05,0.10,0.15,0.20,0.25,0.30,0.35,0.40,0.45,0.50];
+const enTablaB = p => COLUMNAS_TABLA_B.some(c => Math.abs(c-p) < 1e-9);
+const r4 = v => Math.round(v*1e4)/1e4;
+const fmtP = v => fmt(v, 'prob');
+function combinaciones(n, k){ if(k<0||k>n) return 0; k = Math.min(k, n-k); let c = 1; for(let i=1;i<=k;i++) c = c*(n-k+i)/i; return Math.round(c); }
+function probBinomial(n, k, p){ return combinaciones(n,k) * Math.pow(p,k) * Math.pow(1-p,n-k); }
+/* Distribución completa; con tabla = true cada valor queda con 4 decimales, como en la tabla B de Pagano */
+function distribucionBinomial(n, p, tabla=true){ const d = []; for(let k=0;k<=n;k++){ const v = probBinomial(n,k,p); d.push(tabla ? r4(v) : v); } return d; }
+function sumarProbs(dist, lista, tabla=true){ const s = lista.reduce((a,k) => a + (dist[k]||0), 0); return tabla ? r4(s) : s; }
+const rango = (a, b) => { const l = []; for(let k=a;k<=b;k++) l.push(k); return l; };
+const colTxt = p => fmtDec(p, 2);
+/* Cómo se lee un valor en la tabla (con el truco de 1 − P si la columna no existe) */
+function lecturaTabla(n, p, lista, tabla){
+  if(!tabla) return `La página calcula cada probabilidad con la fórmula binomial (sin redondear a la tabla).`;
+  if(enTablaB(p)) return `En la tabla binomial busco N = ${n} y la columna ${colTxt(p)}, en las filas de ${lista.length===1 ? `X = ${lista[0]}` : `X = ${listaCorta(lista)}`}.`;
+  const q = 1-p;
+  if(p > 0.5 && enTablaB(q)) return `La tabla solo llega hasta la columna 0,50, así que ${colTxt(p)} no aparece. Uso el otro evento: Q = 1 − ${colTxt(p)} = ${colTxt(q)}. Si hay X eventos P, hay N − X eventos Q, entonces busco en la columna ${colTxt(q)} las filas ${listaCorta(lista.map(k => n-k).sort((a,b)=>a-b))} (por ejemplo, X = ${lista[0]} eventos P es lo mismo que ${n-lista[0]} eventos Q).`;
+  return `La proporción ${colTxt(p)} no aparece en la tabla, así que la página calcula las probabilidades con la fórmula binomial y las redondea a 4 decimales como la tabla.`;
+}
+function listaCorta(l){ if(l.length<=6) return l.join(', '); return `${l[0]}, ${l[1]}, …, ${l[l.length-1]}`; }
+function sumaTexto(dist, lista){ return lista.map(k => fmtP(dist[k])).join(' + '); }
+/* Compara el valor p con alfa decimal por decimal, como se hace en clase */
+function compararDecimales(p, alfa){
+  const a = p.toFixed(4).split('.')[1], b = alfa.toFixed(4).split('.')[1];
+  const pa = `0${SEP()}${a}`, pb = `0${SEP()}${b}`;
+  if(p >= 1) return `El valor p es 1, mayor que alfa (${pb}).`;
+  for(let i=0;i<4;i++) if(a[i]!==b[i]){
+    const menor = a[i] < b[i];
+    return `Comparo decimal por decimal: ${pa} contra ${pb}. En el ${i+1}.º decimal, el valor p tiene ${a[i]} y alfa tiene ${b[i]}, así que el valor p es ${menor ? 'menor' : 'mayor'} que alfa.`;
+  }
+  return `El valor p (${pa}) es igual a alfa (${pb}).`;
+}
+function graficarBinomial(dist, marcados, titulo, sub=''){
+  const W=760, H=300, ml=46, mr=16, mt=44, mb=58, n = dist.length-1;
+  const ymax = Math.max(...dist, 0.0001)*1.12, aw = (W-ml-mr)/(n+1);
+  const X = k => ml + k*aw, Y = v => mt + (H-mt-mb)*(1 - v/ymax);
+  const paso = n > 30 ? 5 : n > 15 ? 2 : 1;
+  let barras = '', etiq = '';
+  dist.forEach((v,k) => {
+    const on = marcados.has(k);
+    barras += `<rect class="barra${on?' on':''}" x="${(X(k)+aw*0.12).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${(aw*0.76).toFixed(1)}" height="${Math.max(0,(H-mb)-Y(v)).toFixed(1)}"><title>X = ${k}: ${fmtP(v)}</title></rect>`;
+    if(on) barras += `<rect class="barra on" x="${(X(k)+aw*0.06).toFixed(1)}" y="${H-mb+2}" width="${(aw*0.88).toFixed(1)}" height="4"/>`;
+    if(k % paso === 0) etiq += `<text class="txt" x="${(X(k)+aw/2).toFixed(1)}" y="${H-mb+20}" text-anchor="middle">${k}</text>`;
+  });
+  let ejeY = '';
+  for(let i=0;i<=4;i++){ const v = ymax/1.12*i/4, y = Y(v); ejeY += `<line class="media" x1="${ml}" x2="${W-mr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" opacity=".35"/><text class="txt2" x="${ml-6}" y="${(y+4).toFixed(1)}" text-anchor="end">${fmtDec(v,2)}</text>`; }
+  return `<svg class="normal" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(titulo)}">
+<text class="tit" x="${W/2}" y="24" text-anchor="middle">${esc(titulo)}</text>${ejeY}${barras}
+<line class="eje" x1="${ml}" x2="${W-mr}" y1="${H-mb}" y2="${H-mb}"/>${etiq}
+<text class="txt2" x="${W/2}" y="${H-mb+40}" text-anchor="middle">Cantidad de eventos (X)${sub ? ' · ' + esc(sub) : ''}</text>
+</svg>`;
+}
+function tablaDistribucion(n, cols, marcados){
+  let h = `<div class="tabla-wrap"><table><thead><tr><th>X</th>${cols.map(c => `<th>${esc(c.titulo)}</th>`).join('')}</tr></thead><tbody>`;
+  for(let k=n;k>=0;k--) h += `<tr${marcados.has(k)?' class="sel"':''}><td>${k}</td>${cols.map(c => `<td>${fmtP(c.dist[k])}</td>`).join('')}</tr>`;
+  return h + '</tbody></table></div>';
+}
+const enteroOk = (v, min, max) => v!==null && Number.isInteger(v) && v>=min && v<=max;
+
+/* ---------- BINOMIAL ---------- */
+$('#b-tipo').onchange = () => { $('#b-l2').hidden = $('#b-tipo').value!=='entre'; calcBinomial(); };
+['#b-n','#b-p','#b-x','#b-x2'].forEach(s => $(s).addEventListener('input', calcBinomial));
+$('#b-tabla').addEventListener('change', calcBinomial);
+function calcBinomial(){
+  const n = numOrNull($('#b-n').value), p = numOrNull($('#b-p').value), x = numOrNull($('#b-x').value), x2 = numOrNull($('#b-x2').value);
+  const tipo = $('#b-tipo').value, tb = $('#b-tabla').checked, out = $('#b-res');
+  $('#b-graf').innerHTML = ''; $('#b-tablaN').innerHTML = '';
+  if(!enteroOk(n,1,100)){ out.innerHTML = '<p class="hint">Escribí N: un número entero entre 1 y 100.</p>'; return; }
+  if(p===null || !(p>0 && p<1)){ out.innerHTML = '<p class="estado err">P tiene que estar entre 0 y 1 (por ejemplo 0,50). Si te la dan en porcentaje, dividila entre 100.</p>'; return; }
+  const dist = distribucionBinomial(n, p, tb);
+  const cols = [{titulo:`Probabilidad (P = ${colTxt(p)})`, dist}];
+  $('#b-tablaN').innerHTML = tablaDistribucion(n, cols, new Set());
+  if(!enteroOk(x,0,n)){ out.innerHTML = `<p class="hint">Escribí X: un número entero entre 0 y ${n}.</p>`; $('#b-graf').innerHTML = graficarBinomial(dist, new Set(), `Distribución binomial · N = ${n}, P = ${colTxt(p)}`); return; }
+  let lista, desc;
+  if(tipo==='exacta'){ lista = [x]; desc = `exactamente ${x}`; }
+  else if(tipo==='o_mas'){ lista = rango(x,n); desc = `${x} o más`; }
+  else if(tipo==='o_menos'){ lista = rango(0,x); desc = `${x} o menos`; }
+  else {
+    if(!enteroOk(x2,0,n)){ out.innerHTML = `<p class="hint">Escribí el segundo valor: un entero entre 0 y ${n}.</p>`; return; }
+    lista = rango(Math.min(x,x2), Math.max(x,x2)); desc = `entre ${Math.min(x,x2)} y ${Math.max(x,x2)}`;
+  }
+  const prob = sumarProbs(dist, lista, tb), exacto = sumarProbs(distribucionBinomial(n,p,false), lista, false);
+  const marc = new Set(lista);
+  let h = `<dl class="res"><dt>Probabilidad de obtener ${desc} eventos P</dt><dd>${fmtP(prob)}</dd><dt>En porcentaje</dt><dd>${fmtDec(prob*100, 2)} %</dd></dl>`;
+  h += `<details open><summary>Pasos</summary><div class="pasos">`;
+  h += `<p>1. Hay N = ${n} ensayos. En cada uno, el evento P tiene probabilidad ${colTxt(p)} y el otro evento (Q) tiene 1 − ${colTxt(p)} = ${colTxt(1-p)}.${Math.abs(p-0.5)<1e-9 ? ' Como las dos son 0,50, es una situación al azar: se usa la última columna de la tabla.' : ''}</p>`;
+  h += `<p>2. ${lecturaTabla(n, p, lista, tb)}</p>`;
+  if(lista.length===1) h += `<p>3. La probabilidad de exactamente ${x} eventos es <b>${fmtP(prob)}</b>.</p>`;
+  else h += `<p>3. Sumo las probabilidades de cada resultado posible (${listaCorta(lista)}): ${lista.length<=12 ? sumaTexto(dist, lista) + ' = ' : ''}<b>${fmtP(prob)}</b>.</p>`;
+  if(lista.length > 1 && lista.length > (n+1)/2 && tb) h += `<p class="hint">Atajo: también se puede sacar como 1 menos la suma de los resultados que quedan fuera (puede variar en el último decimal por el redondeo de la tabla).</p>`;
+  h += `<p class="hint">Sin redondear a la tabla, la probabilidad exacta es ${fmtPaso(exacto, 6)}. Para cada resultado, la fórmula multiplica la cantidad de maneras de obtenerlo (por ejemplo, ${combinaciones(n, lista[0])} maneras de obtener ${lista[0]} de ${n}) por la probabilidad de cada una de esas maneras.</p>`;
+  h += `</div></details>`;
+  out.innerHTML = h;
+  $('#b-graf').innerHTML = graficarBinomial(dist, marc, `Distribución binomial · N = ${n}, P = ${colTxt(p)}`, `en color: ${desc}`);
+  $('#b-tablaN').innerHTML = tablaDistribucion(n, cols, marc);
+}
+
+/* ---------- PRUEBA DEL SIGNO ---------- */
+$('#s-modo').onchange = () => { const d = $('#s-modo').value==='datos'; $('#s-f-datos').hidden = !d; $('#s-f-conteo').hidden = d; calcSigno(); };
+$('#s-colas').onchange = () => { $('#s-l-dir').hidden = $('#s-colas').value!=='una'; calcSigno(); };
+['#s-mas','#s-menos','#s-antes','#s-despues'].forEach(s => $(s).addEventListener('input', calcSigno));
+['#s-dir','#s-alfa','#s-tabla'].forEach(s => $(s).addEventListener('change', calcSigno));
+/* Región o cola de una prueba del signo: devuelve la lista de resultados tan extremos o más que el observado */
+function colaSigno(n, mas, colas, dir){
+  if(colas==='una') return dir==='mas' ? rango(mas, n) : rango(0, mas);
+  const k = Math.max(mas, n-mas);
+  if(2*k===n) return rango(0, n);
+  return [...rango(0, n-k), ...rango(k, n)];
+}
+function calcSigno(){
+  const out = $('#s-res'); $('#s-graf').innerHTML = '';
+  const modo = $('#s-modo').value, colas = $('#s-colas').value, dir = $('#s-dir').value, alfa = Number($('#s-alfa').value), tb = $('#s-tabla').checked;
+  let mas, menos, empates = 0, tablaPares = '';
+  if(modo==='datos'){
+    const a = parseLista($('#s-antes').value).filter(v => v!==null && !Number.isNaN(v));
+    const b = parseLista($('#s-despues').value).filter(v => v!==null && !Number.isNaN(v));
+    if(!a.length || !b.length){ out.innerHTML = '<p class="hint">Pegá las dos mediciones, en el mismo orden de personas.</p>'; return; }
+    if(a.length!==b.length){ out.innerHTML = `<p class="estado err">Hay ${a.length} puntajes en la primera medición y ${b.length} en la segunda: tienen que ser la misma cantidad.</p>`; return; }
+    mas = 0; menos = 0;
+    tablaPares = `<div class="tabla-wrap"><table><thead><tr><th>Persona</th><th>Primera</th><th>Segunda</th><th>Diferencia (segunda − primera)</th><th>Signo</th></tr></thead><tbody>` +
+      a.map((v,i) => { const d = b[i]-v; const s = d>0 ? '+' : d<0 ? '−' : '0 (empate)'; if(d>0) mas++; else if(d<0) menos++; else empates++; return `<tr><td>${i+1}</td><td>${fmtPaso(v)}</td><td>${fmtPaso(b[i])}</td><td>${fmtPaso(d)}</td><td>${s}</td></tr>`; }).join('') + '</tbody></table></div>';
+  } else {
+    mas = numOrNull($('#s-mas').value); menos = numOrNull($('#s-menos').value);
+    if(!enteroOk(mas,0,100) || !enteroOk(menos,0,100)){ out.innerHTML = '<p class="hint">Escribí cuántos signos + y cuántos − hay (números enteros).</p>'; return; }
+  }
+  const n = mas + menos;
+  if(n<1){ out.innerHTML = tablaPares + '<p class="estado err">No queda ninguna persona: todas son empates.</p>'; return; }
+  if(n>100){ out.innerHTML = '<p class="estado err">La herramienta llega hasta N = 100.</p>'; return; }
+  const dist = distribucionBinomial(n, 0.5, tb), cola = colaSigno(n, mas, colas, dir);
+  const lado = colas==='dos' ? cola.filter(k => k >= n/2) : cola;
+  const sumaLado = sumarProbs(dist, lado, tb);
+  let pval = colas==='dos' ? (2*Math.max(mas,menos)===n ? 1 : (tb ? r4(2*sumaLado) : 2*sumaLado)) : sumaLado;
+  pval = Math.min(1, pval);
+  const rechaza = pval <= alfa + 1e-12;
+  const efecto = dir==='mas' ? 'aumenta' : 'disminuye';
+  const h1 = colas==='dos' ? 'El tratamiento tiene efecto: cambia los puntajes (no se dice si los sube o los baja).' : `El tratamiento ${efecto} los puntajes (se esperan más signos ${dir==='mas'?'+':'−'}).`;
+  const h0 = colas==='dos' ? 'El tratamiento no tiene efecto: los signos + y − son igual de probables (P = 0,50), cualquier diferencia es azar.' : `El tratamiento no ${efecto} los puntajes: lo que se observe se debe al azar.`;
+  let h = tablaPares;
+  h += `<dl class="res"><dt>N (sin empates)</dt><dd>${n}</dd><dt>Signos +</dt><dd>${mas}</dd><dt>Signos −</dt><dd>${menos}</dd>${empates?`<dt>Empates descartados</dt><dd>${empates}</dd>`:''}<dt>Valor p</dt><dd>${fmtP(pval)}</dd><dt>Alfa</dt><dd>${fmtDec(alfa,2)}</dd><dt>Decisión</dt><dd>${rechaza ? 'Se rechaza la hipótesis nula' : 'Se acepta (se retiene) la hipótesis nula'}</dd></dl>`;
+  h += `<details open><summary>Pasos</summary><div class="pasos">`;
+  h += `<p>1. <b>Hipótesis de investigación:</b> ${h1}<br><b>Hipótesis nula:</b> ${h0}</p>`;
+  h += `<p>2. ${empates ? `Descarto ${empates} empate${empates>1?'s':''}. ` : ''}Quedan N = ${n} personas: ${mas} con + y ${menos} con −. Uso la tabla binomial con N = ${n} en la columna 0,50 (el azar).</p>`;
+  if(colas==='dos'){
+    if(2*Math.max(mas,menos)===n) h += `<p>3. Hay tantos + como −: es justo lo que se espera por azar. El valor p es 1.</p>`;
+    else {
+      const k = Math.max(mas,menos);
+      h += `<p>3. El resultado observado es ${k} de ${n}. Sumo las probabilidades de ese resultado y de los más extremos en esa punta (${listaCorta(lado)}): ${lado.length<=10 ? sumaTexto(dist, lado) + ' = ' : ''}${fmtP(sumaLado)}.</p>`;
+      h += `<p>4. Como es de dos colas, también cuenta la otra punta (${listaCorta(rango(0,n-k))}). La columna 0,50 es simétrica en espejo, así que esa punta suma lo mismo: ${fmtP(sumaLado)} × 2 = <b>${fmtP(pval)}</b>.</p>`;
+    }
+  } else {
+    const contrario = dir==='mas' ? mas < n/2 : mas > n/2;
+    h += `<p>3. Es de una cola en la dirección ${dir==='mas'?'+':'−'}. Sumo la probabilidad del resultado observado (${dir==='mas' ? mas + ' signos +' : menos + ' signos −'}) y de los más extremos en esa misma dirección (X = ${listaCorta(lado)} signos +): ${lado.length<=10 ? sumaTexto(dist, lado) + ' = ' : ''}<b>${fmtP(pval)}</b>.${contrario ? ' Ojo: el resultado salió en la dirección contraria a la que se predijo, por eso el valor p es grande.' : ''}</p>`;
+  }
+  h += `<p>${colas==='dos' && 2*Math.max(mas,menos)!==n ? 5 : 4}. ${compararDecimales(pval, alfa)} ${rechaza ? `Como el valor p es menor o igual que alfa, <b>se rechaza la hipótesis nula</b>: es poco probable que el resultado se deba al azar, así que el efecto es estadísticamente significativo.` : `Como el valor p es mayor que alfa, <b>se acepta (se retiene) la hipótesis nula</b>: el resultado podría deberse al azar, así que no se puede concluir que haya efecto.`}</p>`;
+  h += `</div></details>`;
+  out.innerHTML = h;
+  $('#s-graf').innerHTML = graficarBinomial(dist, new Set(cola), `Prueba del signo · N = ${n}, columna 0,50`, `en color: resultados tan extremos o más que el observado`);
+}
+
+/* ---------- POTENCIA ---------- */
+$('#pw-colas').onchange = () => { $('#pw-l-dir').hidden = $('#pw-colas').value!=='una'; calcPotencia(); };
+['#pw-n','#pw-preal'].forEach(s => $(s).addEventListener('input', calcPotencia));
+['#pw-alfa','#pw-dir','#pw-tabla'].forEach(s => $(s).addEventListener('change', calcPotencia));
+/* Región de rechazo con la columna 0,50: los resultados más extremos cuya suma no pasa de alfa */
+function regionRechazo(n, alfa, colas, dir, tb){
+  const d = distribucionBinomial(n, 0.5, tb);
+  if(colas==='dos'){
+    let k = -1;
+    while(k+1 < n-(k+1) && 2*sumarProbs(d, rango(0,k+1), tb) <= alfa + 1e-12) k++;
+    return k<0 ? [] : [...rango(0,k), ...rango(n-k,n)];
+  }
+  let c = n+1;
+  while(c-1 >= 0 && sumarProbs(d, rango(c-1,n), tb) <= alfa + 1e-12) c--;
+  if(c>n) return [];
+  return dir==='mas' ? rango(c,n) : rango(0,n-c);
+}
+function calcPotencia(){
+  const out = $('#pw-res'); $('#pw-graf').innerHTML = '';
+  const n = numOrNull($('#pw-n').value), pr = numOrNull($('#pw-preal').value);
+  const alfa = Number($('#pw-alfa').value), colas = $('#pw-colas').value, dir = $('#pw-dir').value, tb = $('#pw-tabla').checked;
+  if(!enteroOk(n,1,100)){ out.innerHTML = '<p class="hint">Escribí N: un número entero entre 1 y 100.</p>'; return; }
+  const region = regionRechazo(n, alfa, colas, dir, tb), d50 = distribucionBinomial(n, 0.5, tb);
+  const alfaReal = sumarProbs(d50, region, tb);
+  if(pr===null || !(pr>0 && pr<1)){ out.innerHTML = '<p class="hint">Escribí P real: la proporción de signos + que produce el tratamiento, entre 0 y 1 (por ejemplo 0,90).</p>'; return; }
+  const dr = distribucionBinomial(n, pr, tb), pot = sumarProbs(dr, region, tb), beta = tb ? r4(1-pot) : 1-pot;
+  let h = `<dl class="res"><dt>Región de rechazo (X = signos +)</dt><dd>${region.length ? listaCorta(region) : 'ninguna'}</dd><dt>Potencia</dt><dd>${fmtP(pot)}</dd><dt>Beta (probabilidad de error tipo II)</dt><dd>${fmtP(beta)}</dd></dl>`;
+  h += `<details open><summary>Pasos</summary><div class="pasos">`;
+  if(!region.length){
+    h += `<p>1. Con N = ${n} y alfa ${fmtDec(alfa,2)} (${colas==='dos'?'dos colas':'una cola'}), ni el resultado más extremo tiene una probabilidad menor o igual que alfa en la columna 0,50. No hay región de rechazo: la prueba nunca podría rechazar la hipótesis nula, así que la potencia es 0. Hace falta un N más grande.</p>`;
+  } else {
+    const lado = colas==='dos' ? region.filter(k => k >= n/2) : region;
+    h += `<p>1. Busco la región de rechazo en la columna 0,50 de la tabla con N = ${n}: empiezo por los resultados más extremos y voy sumando mientras la suma${colas==='dos'?' (multiplicada por 2, por las dos colas)':''} no pase de alfa ${fmtDec(alfa,2)}. Quedan los resultados ${listaCorta(region)}, que suman ${fmtP(alfaReal)} con la columna 0,50.</p>`;
+    h += `<p>2. ${lecturaTabla(n, pr, region, tb)}</p>`;
+    h += `<p>3. Sumo, con P real = ${colTxt(pr)}, las probabilidades de esos mismos resultados: ${region.length<=10 ? sumaTexto(dr, region) + ' = ' : ''}<b>${fmtP(pot)}</b>. Esa es la potencia: la probabilidad de rechazar la hipótesis nula si el efecto real es ${colTxt(pr)}.</p>`;
+    h += `<p>4. Beta es lo que le falta a la potencia para llegar a 1: 1 − ${fmtP(pot)} = <b>${fmtP(beta)}</b>. Es la probabilidad de no detectar el efecto aunque exista (error tipo II).</p>`;
+  }
+  h += `</div></details>`;
+  const otros = [0.10,0.20,0.30,0.40,0.60,0.70,0.80,0.90].map(p => ({p, v: sumarProbs(distribucionBinomial(n,p,tb), region, tb)}));
+  h += `<h3>Potencia con otros efectos reales (mismo N y alfa)</h3><div class="tabla-wrap"><table><thead><tr><th>P real</th>${otros.map(o => `<th>${colTxt(o.p)}</th>`).join('')}</tr></thead><tbody><tr><td>Potencia</td>${otros.map(o => `<td>${fmtP(o.v)}</td>`).join('')}</tr></tbody></table></div>`;
+  h += `<h3>Tabla con las dos columnas</h3>` + tablaDistribucion(n, [{titulo:'Columna 0,50 (azar)', dist:d50}, {titulo:`P real = ${colTxt(pr)}`, dist:dr}], new Set(region));
+  out.innerHTML = h;
+  $('#pw-graf').innerHTML = graficarBinomial(dr, new Set(region), `Potencia · N = ${n}, P real = ${colTxt(pr)}`, 'en color: región de rechazo');
+}
+
+function calcInferencial(){ calcBinomial(); calcSigno(); calcPotencia(); }
+
 /* ---------- AJUSTES ---------- */
 function mostrarAjustes(){ $('#a-sep').value = ajustes.separador; $('#a-media').value = ajustes.media; $('#a-centro').value = ajustes.centro; $('#a-dos').value = ajustes.dos; $('#a-relativa').value = ajustes.relativa; }
 ['media','centro','dos','relativa'].forEach(k => $('#a-'+k).addEventListener('input', e => {
   const v = parseInt(e.target.value, 10);
-  if(Number.isInteger(v) && v>=0 && v<=6){ ajustes[k] = v; try{ localStorage.setItem('ed_ajustes', JSON.stringify(ajustes)); }catch(er){} renderTodo(); calcNormal(); }
+  if(Number.isInteger(v) && v>=0 && v<=6){ ajustes[k] = v; try{ localStorage.setItem('ed_ajustes', JSON.stringify(ajustes)); }catch(er){} renderTodo(); calcNormal(); calcInferencial(); }
 }));
-$('#a-sep').addEventListener('change', e => { ajustes.separador = e.target.value; try{ localStorage.setItem('ed_ajustes', JSON.stringify(ajustes)); }catch(er){} renderTodo(); calcNormal(); });
-$('#a-reset').onclick = () => { ajustes = {...AJUSTES_DEF}; try{ localStorage.removeItem('ed_ajustes'); }catch(e){} mostrarAjustes(); renderTodo(); calcNormal(); };
+$('#a-sep').addEventListener('change', e => { ajustes.separador = e.target.value; try{ localStorage.setItem('ed_ajustes', JSON.stringify(ajustes)); }catch(er){} renderTodo(); calcNormal(); calcInferencial(); });
+$('#a-reset').onclick = () => { ajustes = {...AJUSTES_DEF}; try{ localStorage.removeItem('ed_ajustes'); }catch(e){} mostrarAjustes(); renderTodo(); calcNormal(); calcInferencial(); };
 ['#r-v','#r-d'].forEach(s => $(s).addEventListener('input', () => {
   const v = numOrNull($('#r-v').value), d = parseInt($('#r-d').value,10), out = $('#r-res');
   if(v===null || !(d>=0)){ out.textContent = ''; return; }
@@ -1463,13 +1781,14 @@ function textoTabla(){
     t.mostradas.map(r => `${fmtDec(r.li,t.dec)} a ${fmtDec(r.ls,t.dec)} | ${r.f} | ${r.F} | ${fmt(r.fr,'relativa')} | ${fmt(r.Fr,'relativa')}`).join('\n');
 }
 
-const INSTRUCCIONES = `Sos un tutor de estadística descriptiva para un estudiante de primer año de Psicología. El curso usa el libro de Robert Pagano.
+const INSTRUCCIONES = `Sos un tutor de estadística (descriptiva y prueba de hipótesis) para un estudiante de primer año de Psicología. El curso usa el libro de Robert Pagano.
 Estás dentro de una página web que hace todos los cálculos. Reglas:
 - Respondé en español, con un tono cercano y claro.
 - Explicá con palabras y ejemplos numéricos, no con símbolos matemáticos ni fórmulas con letras.
 - Usá coma como separador decimal (ejemplo: 14,35) y no pongas el símbolo de porcentaje en frecuencias relativas ni en áreas de la curva normal.
 - NUNCA hagas las cuentas vos. Usá solo los números que te da la página o que te devuelven las herramientas. Si te falta un dato, pedíselo al estudiante.
 - El redondeo del curso es por paridad: si la cifra que se elimina es exactamente 5, se redondea al número par.
+- Binomial, prueba del signo y potencia: tabla B de Pagano, probabilidades con cuatro decimales; en el curso se usa la columna 0,50 (azar). Si el valor p es menor o igual que alfa se rechaza la hipótesis nula; si es mayor, se acepta (se retiene).
 - Sé breve: andá al punto y ofrecé profundizar si hace falta.`;
 
 
@@ -1481,6 +1800,9 @@ function contextoActual(){
   const pr = textoPlano($('#f-pres')); if(pr) partes.push('Percentiles calculados:\n' + pr.slice(0,1500));
   const n = textoPlano($('#n-res')), nm = $('#n-media').value, ns = $('#n-s').value;
   if(n && nm && ns) partes.push(`Curva normal (media ${nm}, desviación estándar ${ns}, pregunta tipo ${$('#n-tipo').value}):\n` + n.slice(0,1500));
+  const bi = textoPlano($('#b-res .res')); if(bi) partes.push(`Binomial (N ${$('#b-n').value}, P ${$('#b-p').value}, X ${$('#b-x').value}):\n` + bi);
+  const si = textoPlano($('#s-res .res')); if(si) partes.push('Prueba del signo:\n' + si);
+  const po = textoPlano($('#pw-res .res')); if(po) partes.push(`Potencia (N ${$('#pw-n').value}, P real ${$('#pw-preal').value}):\n` + po);
   return partes.length ? '\n\nResultados que el estudiante tiene en pantalla ahora:\n' + partes.join('\n\n') : '';
 }
 
@@ -1576,6 +1898,32 @@ const ACCIONES = {
     $('#e-x').dispatchEvent(new Event('input')); irA('escalas');
     return $('#e-res').textContent || 'No se pudo recodificar.';
   },
+  binomial(a){
+    poner('#b-n', a.n); if(!vacio(a.p)) poner('#b-p', a.p); poner('#b-x', a.x);
+    $('#b-tipo').value = ['exacta','o_mas','o_menos','entre'].includes(a.tipo) ? a.tipo : 'exacta';
+    $('#b-l2').hidden = $('#b-tipo').value!=='entre'; if(!vacio(a.x2)) poner('#b-x2', a.x2);
+    calcBinomial(); irA('binomial');
+    return 'Resultado en la pestaña Binomial:\n' + textoPlano($('#b-res'));
+  },
+  prueba_signo(a){
+    const conDatos = Array.isArray(a.antes) && a.antes.length && Array.isArray(a.despues) && a.despues.length;
+    $('#s-modo').value = conDatos ? 'datos' : 'conteo'; $('#s-modo').onchange();
+    if(conDatos){ poner('#s-antes', a.antes); poner('#s-despues', a.despues); }
+    else { poner('#s-mas', a.mas); poner('#s-menos', a.menos); }
+    if(a.colas) $('#s-colas').value = a.colas==='una' ? 'una' : 'dos';
+    if(a.direccion) $('#s-dir').value = a.direccion==='menos' ? 'menos' : 'mas';
+    if(!vacio(a.alfa)) $('#s-alfa').value = Number(a.alfa) <= 0.01 ? '0.01' : '0.05';
+    $('#s-colas').onchange(); irA('signo');
+    return 'Resultado en la pestaña Prueba del signo:\n' + textoPlano($('#s-res'));
+  },
+  potencia(a){
+    poner('#pw-n', a.n); poner('#pw-preal', a.p_real);
+    if(a.colas) $('#pw-colas').value = a.colas==='una' ? 'una' : 'dos';
+    if(a.direccion) $('#pw-dir').value = a.direccion==='menos' ? 'menos' : 'mas';
+    if(!vacio(a.alfa)) $('#pw-alfa').value = Number(a.alfa) <= 0.01 ? '0.01' : '0.05';
+    $('#pw-colas').onchange(); irA('potencia');
+    return 'Resultado en la pestaña Potencia:\n' + textoPlano($('#pw-res'));
+  },
   elegir_opcion(a){
     const ctl = controlesPagina().find(c => c.id === a.control);
     if(!ctl) return `No existe el control «${a.control}» en la página.`;
@@ -1624,14 +1972,14 @@ function catalogoOpciones(){
     return `  · ${c.id} (${nombrePestana(c.tab)}) «${c.nombre}» — ahora: ${actual ?? ''} — opciones: ${ops}${c.opciones.length>30 ? '…' : ''}`;
   }).join('\n');
 }
-const RESULTADO_DE = {resumen:'#p-resumen .grid', frecuencias:'#f-tabla', tallo:'#t-diag', z:'#z-calc', normal:'#n-res', ponderada:'#w-res', escalas:'#e-res'};
-const ZONA_DE_PESTANA = {resumen:'cargar_datos', frecuencias:'tabla_frecuencias', tallo:'tallo_hojas', z:'puntaje_z', normal:'curva_normal', ponderada:'media_ponderada', escalas:'recodificar_item'};
+const RESULTADO_DE = {resumen:'#p-resumen .grid', frecuencias:'#f-tabla', tallo:'#t-diag', z:'#z-calc', normal:'#n-res', ponderada:'#w-res', escalas:'#e-res', binomial:'#b-res', signo:'#s-res', potencia:'#pw-res'};
+const ZONA_DE_PESTANA = {resumen:'cargar_datos', frecuencias:'tabla_frecuencias', tallo:'tallo_hojas', z:'puntaje_z', normal:'curva_normal', ponderada:'media_ponderada', escalas:'recodificar_item', binomial:'binomial', signo:'prueba_signo', potencia:'potencia'};
 function resultadoDePestana(tab){
   const sel = RESULTADO_DE[tab]; if(!sel) return '';
   const t = tab==='frecuencias' ? textoTabla() : textoPlano($(sel));
   return t ? `\nResultado actual en la pestaña ${nombrePestana(tab)}:\n${t.slice(0,1500)}` : '';
 }
-const NOMBRE_ACCION = {cargar_datos:'Cargué los datos', elegir_variable_csv:'Elegí la variable del CSV', tabla_frecuencias:'Armé la tabla de frecuencias', curva_normal:'Llené la curva normal', puntaje_z:'Llené los puntajes z', media_ponderada:'Llené la media ponderada', tallo_hojas:'Armé el tallo y hojas', recodificar_item:'Recodifiqué el ítem', elegir_opcion:'Elegí una opción', ir_a_pestana:'Abrí una pestaña'};
+const NOMBRE_ACCION = {cargar_datos:'Cargué los datos', elegir_variable_csv:'Elegí la variable del CSV', tabla_frecuencias:'Armé la tabla de frecuencias', curva_normal:'Llené la curva normal', puntaje_z:'Llené los puntajes z', media_ponderada:'Llené la media ponderada', tallo_hojas:'Armé el tallo y hojas', recodificar_item:'Recodifiqué el ítem', binomial:'Calculé la binomial', prueba_signo:'Hice la prueba del signo', potencia:'Calculé la potencia', elegir_opcion:'Elegí una opción', ir_a_pestana:'Abrí una pestaña'};
 function describirAccion(nombre, a){
   if(nombre==='elegir_opcion'){
     const c = controlesPagina().find(x => x.id===a.control);
@@ -1779,7 +2127,8 @@ const ZONAS = {
   cargar_datos:['#p-resumen .grid'], elegir_variable_csv:['#p-resumen .grid'],
   tabla_frecuencias:['#f-tabla','#f-pres .res'], enunciado:['#f-tabla','#f-pres .res'],
   curva_normal:['#n-res .res'], puntaje_z:['#z-calc .res'], media_ponderada:['#w-res .res'],
-  tallo_hojas:['#t-diag','#t-res'], recodificar_item:['#e-res']
+  tallo_hojas:['#t-diag','#t-res'], recodificar_item:['#e-res'],
+  binomial:['#b-res .res'], prueba_signo:['#s-res .res'], potencia:['#pw-res .res']
 };
 function tarjetaResultados(nombres){
   const vistos = new Set(), partes = [];
@@ -1821,10 +2170,13 @@ const CAMPOS = {
   media_ponderada:['valores','pesos'],
   tallo_hojas:['tipo_tallo','tallo','num_tallo','posicion'],
   recodificar_item:['valor','maximo'],
+  binomial:['n','p','x','x2','tipo_binomial'],
+  prueba_signo:['mas','menos','antes','despues','colas','direccion','alfa'],
+  potencia:['n','p_real','alfa','colas','direccion'],
   elegir_opcion:['control','opcion'],
   ir_a_pestana:['pestana']
 };
-const RENOMBRAR = {tipo_datos:'tipo', tipo_normal:'tipo', tipo_tallo:'tipo'};
+const RENOMBRAR = {tipo_datos:'tipo', tipo_normal:'tipo', tipo_tallo:'tipo', tipo_binomial:'tipo'};
 const esquema = () => ({type:'object', required:['acciones'], properties:{acciones:{type:'array', items:{type:'object', required:['herramienta'], properties:{
   control:{type:'string', enum:controlesPagina().map(c => c.id)}, opcion:{type:'string'},
   pestana:{type:'string', enum:$$('#tabs button[data-tab]').map(b => b.dataset.tab)},
@@ -1838,7 +2190,10 @@ const esquema = () => ({type:'object', required:['acciones'], properties:{accion
   x:N, z:N, valores:{type:'array', items:N}, pesos:{type:'array', items:N},
   tipo_tallo:{type:'string', enum:['dividido','estandar']}, tallo:N, num_tallo:{type:'integer', enum:[1,2]},
   posicion:{type:'string', enum:['primera','segunda','tercera','cuarta','quinta','ultima','unica']},
-  valor:N, maximo:N
+  valor:N, maximo:N,
+  n:{type:'integer'}, p:N, x2:{type:'integer'}, tipo_binomial:{type:'string', enum:['exacta','o_mas','o_menos','entre']},
+  mas:{type:'integer'}, menos:{type:'integer'}, antes:{type:'array', items:N}, despues:{type:'array', items:N},
+  colas:{type:'string', enum:['dos','una']}, direccion:{type:'string', enum:['mas','menos']}, alfa:{type:'number', enum:[0.05,0.01]}, p_real:N
 }}}}});
 function instruccionesExtractor(){
   const cols = est.csv ? [...$('#sel-col').options].map(o=>o.text).join(', ') : '';
@@ -1857,6 +2212,9 @@ Herramientas:
 - media_ponderada: campos valores y pesos.
 - tallo_hojas: diagrama de tallo y hojas; para buscar una hoja: tallo (la decena), num_tallo (1 = hojas 0 a 4, 2 = hojas 5 a 9), posicion.
 - recodificar_item: ítem inverso; campos valor y maximo de la escala.
+- binomial: probabilidad de obtener cierta cantidad de eventos en N ensayos con solo dos resultados posibles (moneda, mejora o no mejora, llueve o no llueve). Campos: n (ensayos), p (probabilidad de cada evento; 0.5 si es al azar), x (cantidad de eventos), tipo_binomial ("exacta" = exactamente x; "o_mas" = x o más; "o_menos" = x o menos; "entre" = de x a x2), x2.
+- prueba_signo: prueba del signo o prueba de hipótesis con medidas repetidas (antes y después, con tratamiento y sin él, + y −). Campos: mas y menos (cantidad de signos + y −; si dice "15 de 18 mejoraron", mas 15 y menos 3) o antes y despues (las dos listas en el mismo orden), colas ("dos" o "una"; si no lo dice, "dos"), direccion (solo con una cola: "mas" si se espera que aumente o mejore, "menos" si se espera que disminuya), alfa (0.05 o 0.01).
+- potencia: potencia de la prueba del signo. Campos: n, p_real (la proporción real de signos + que produce el tratamiento, ej. 0.90), alfa, colas, direccion.
 - elegir_opcion: cambiar una opción de la página (lista desplegable o casilla) cuando el estudiante lo pide o el ejercicio lo exige y ninguna otra herramienta tiene ese campo. Campos: control (el id exacto) y opcion (el valor exacto; en casillas "si" o "no"). Opciones de la página ahora:
 ${catalogoOpciones()}
 - ir_a_pestana: abrir una pestaña para que el estudiante la vea. Campo pestana: ${$$('#tabs button[data-tab]').map(b => `${b.dataset.tab} (${b.textContent.trim()})`).join(', ')}.
@@ -1874,6 +2232,9 @@ Ejemplos:
 "Datos: 12 15 18 20 22. Sacá el percentil 75 con amplitud 5" → {"acciones":[{"herramienta":"cargar_datos","datos":[12,15,18,20,22]},{"herramienta":"tabla_frecuencias","amplitud":5,"percentil":75}]}
 "Poné el separador decimal en punto" → {"acciones":[{"herramienta":"elegir_opcion","control":"a-sep","opcion":"punto"}]}
 "En la curva normal no uses la tabla de Pagano" → {"acciones":[{"herramienta":"elegir_opcion","control":"n-tabla","opcion":"no"}]}
+"¿Probabilidad de 9 caras en 10 lanzamientos de una moneda?" → {"acciones":[{"herramienta":"binomial","n":10,"p":0.5,"x":9,"tipo_binomial":"exacta"}]}
+"De 18 pacientes, 15 mejoraron. Prueba del signo, dos colas, alfa 0,05" → {"acciones":[{"herramienta":"prueba_signo","mas":15,"menos":3,"colas":"dos","alfa":0.05}]}
+"Potencia con N = 10, alfa 0,05 dos colas, si el efecto real es 0,90" → {"acciones":[{"herramienta":"potencia","n":10,"p_real":0.9,"alfa":0.05,"colas":"dos"}]}
 "¿Qué es la mediana?" → {"acciones":[]}`;
 }
 function limpiarAccion(acc){
@@ -2137,7 +2498,10 @@ const DESC_ACCION = {
   puntaje_z:'Convertir un puntaje a z (campo x) o un z a puntaje (campo z), con media y desviacion.',
   media_ponderada:'Calcular una media ponderada con valores y pesos.',
   tallo_hojas:'Armar el diagrama de tallo y hojas de los datos cargados y, si se pide, buscar una hoja.',
-  recodificar_item:'Recodificar un ítem inverso (valor y maximo de la escala).'
+  recodificar_item:'Recodificar un ítem inverso (valor y maximo de la escala).',
+  binomial:'Probabilidad binomial con la tabla B de Pagano: n ensayos, p (0.5 si es al azar), x eventos; tipo_binomial exacta, o_mas, o_menos o entre (con x2).',
+  prueba_signo:'Prueba del signo (prueba de hipótesis con medidas repetidas): mas y menos (cantidad de signos) o antes y despues (listas); colas dos o una; direccion mas o menos (solo una cola); alfa 0.05 o 0.01. Da hipótesis, valor p y decisión.',
+  potencia:'Potencia de la prueba del signo: n, p_real (proporción real de signos +), alfa, colas y direccion. Da la región de rechazo, la potencia y beta.'
 };
 function herramientasAgente(){
   const props = esquema().properties.acciones.items.properties;
@@ -2168,6 +2532,7 @@ function ejecutarHerramienta(nombre, a, hechos){
   if(nombre==='escribir'){
     const el = $('#'+a.campo); if(!el || !camposEscribibles().includes(el)) throw new Error(`No existe el campo «${a.campo}».`);
     const tab = tabDe(el); if(tab) irA(tab);
+    if(el.closest('#sec-datos')) abrirDatos();
     const h = el.closest('[hidden]'); if(h && h.id && h.id.startsWith('fuente-')) $(`[data-fuente="${h.id.slice(7)}"]`).click();
     el.value = String(a.valor ?? ''); el.classList.add('llenado'); setTimeout(() => el.classList.remove('llenado'), 2500);
     el.dispatchEvent(new Event('input', {bubbles:true})); el.dispatchEvent(new Event('change', {bubbles:true}));
@@ -2177,6 +2542,7 @@ function ejecutarHerramienta(nombre, a, hechos){
   if(nombre==='tocar_boton'){
     const b = $('#'+a.boton); if(!b || !botonesPagina().includes(b)) throw new Error(`No existe el botón «${a.boton}».`);
     const tab = tabDe(b); if(tab) irA(tab);
+    if(b.closest('#sec-datos')) abrirDatos();
     b.click(); hechos.push(ZONA_DE_PESTANA[pestanaActiva()]);
     return `Toqué «${b.textContent.trim()}».` + despuesDelPaso();
   }
@@ -2360,12 +2726,13 @@ MODO AGENTE: podés ver y manejar toda la página con las herramientas.
 - Si el estudiante solo pregunta algo teórico, respondé sin tocar la página.
 - Cuando el ejercicio tenga preguntas para responder, antes de tu mensaje final usá entregar_respuestas con una fila por pregunta (en el orden del ejercicio) y los números exactos de la página.
 - Al terminar, escribí tu respuesta para el estudiante.`;
-const INSTRUCCIONES_CLAUDE_SOLO = `Sos un tutor de estadística descriptiva para un estudiante de primer año de Psicología. El curso usa el libro de Robert Pagano.
+const INSTRUCCIONES_CLAUDE_SOLO = `Sos un tutor de estadística (descriptiva y prueba de hipótesis) para un estudiante de primer año de Psicología. El curso usa el libro de Robert Pagano.
 El estudiante quiere que leas el ejercicio, lo analices y le des las respuestas. NO hay página para calcular: hacé vos las cuentas. Reglas:
 - Respondé en español, con un tono cercano y claro.
 - Hacé las cuentas con cuidado, paso a paso, y revisá cada operación. Para la curva normal usá la tabla A de Pagano (z con dos decimales, áreas con cuatro decimales).
 - Usá coma como separador decimal (ejemplo: 14,35) y no pongas el símbolo de porcentaje en frecuencias relativas ni en áreas de la curva normal.
 - El redondeo del curso es por paridad: si la cifra que se elimina es exactamente 5, se redondea al número par.
+- Binomial, prueba del signo y potencia: tabla B de Pagano, probabilidades con cuatro decimales; en el curso se usa la columna 0,50 (azar). Si el valor p es menor o igual que alfa se rechaza la hipótesis nula; si es mayor, se acepta (se retiene).
 - Si el mensaje trae imágenes, son parte del ejercicio: leé en ellas los datos, las tablas y las preguntas.
 - Si te falta un dato, pedíselo al estudiante.
 - Cuando el ejercicio tenga preguntas para responder, antes de tu mensaje final usá entregar_respuestas con una fila por pregunta, en el orden del ejercicio.`;
@@ -2869,13 +3236,14 @@ function aplicarOrdenes(txt){
   }
   return {resto, avisos};
 }
-const INSTRUCCIONES_SOLO = `Sos un tutor de estadística descriptiva para un estudiante de primer año de Psicología. El curso usa el libro de Robert Pagano.
+const INSTRUCCIONES_SOLO = `Sos un tutor de estadística (descriptiva y prueba de hipótesis) para un estudiante de primer año de Psicología. El curso usa el libro de Robert Pagano.
 Esta vez el estudiante quiere que VOS hagas las cuentas, sin usar la página. Si el mensaje trae imágenes, leé en ellas los datos y las preguntas. Reglas:
 - Respondé en español, con un tono cercano y claro.
 - Hacé las cuentas paso a paso, con cuidado, explicando cada paso con palabras y números, no con símbolos matemáticos ni fórmulas con letras.
 - Revisá cada operación antes de seguir. Para la curva normal usá los valores de la tabla A de Pagano (z con dos decimales, áreas con cuatro decimales).
 - Usá coma como separador decimal (ejemplo: 14,35) y no pongas el símbolo de porcentaje en frecuencias relativas ni en áreas de la curva normal.
 - El redondeo del curso es por paridad: si la cifra que se elimina es exactamente 5, se redondea al número par.
+- Binomial, prueba del signo y potencia: tabla B de Pagano, probabilidades con cuatro decimales; en el curso se usa la columna 0,50 (azar). Si el valor p es menor o igual que alfa se rechaza la hipótesis nula; si es mayor, se acepta (se retiene).
 - Si te falta un dato, pedíselo al estudiante.
 - Al final escribí una línea «Respuestas:» y debajo una respuesta por pregunta, en el orden del ejercicio.`;
 /* Saca las líneas que vienen después de «Respuestas:» en el texto del modelo */
@@ -3495,7 +3863,7 @@ function recibirDeOtraPagina(){
   }
   $('[data-fuente="enunciado"]').click();
   $('#txt-enunciado').value = texto;
-  $('#sec-datos').scrollIntoView({behavior:'smooth', block:'start'});
+  abrirDatos(); $('#sec-datos').scrollIntoView({behavior:'smooth', block:'start'});
   fijarMarcado({texto, lugar:`otra página («${de}»); quedó pegado en el cuadro «Enunciado del ejercicio»`, campo:$('#txt-enunciado')});
   abrirChat();
   if(chat.control){ $('#o-msg').value = PEDIDOS_MARCADO.resolver; return; }   /* si está respondiendo otra cosa, queda listo para enviar */
@@ -3525,11 +3893,12 @@ try{ if(!window.name || /^superCharlie/.test(window.name)) window.name = NOMBRE_
   $('#version').textContent = t; $('#version').title = tip;
   $('#version-chat').textContent = t; $('#version-chat').title = tip;
   $('#version-pie').textContent = `Versión ${VERSION} · ${VERSION_FECHA}`;
-  document.title = `Estadística Descriptiva · v${VERSION}`;
+  document.title = `Estadística para Psicología · v${VERSION}`;
   console.info(`Herramienta de estadística · versión ${VERSION} (${VERSION_FECHA})`);
 })();
 mostrarAjustes();
 calcNormal();
+calcInferencial();
 conectarAsistente(false);
 recibirDeOtraPagina();
 </script>
